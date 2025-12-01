@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 12 Lectures - Examify Console</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Define the primary neon color */
+        :root {
+            --neon-sky: #38bdf8; /* sky-400 */
+            --bg-color: #020617; /* Slate 950 */
+        }
+        
+        /* 0. Global & Animated Background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color); 
+            color: #e2e8f0; /* Slate 200 - Light Text */
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            /* Ensures content starts near the top on mobile but is centered on large screens */
+            align-items: flex-start; 
+            justify-content: center; 
+            position: relative;
+        }
+
+        /* Subtle Animated Grid Background */
+        .animated-grid-bg::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(to right, #0d1222 1px, transparent 1px),
+                linear-gradient(to bottom, #0d1222 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.15;
+            z-index: -1;
+            animation: grid-scroll 60s linear infinite;
+        }
+
+        @keyframes grid-scroll {
+            from { background-position: 0 0; }
+            to { background-position: -50px -50px; }
+        }
+        
+        /* 1. Main Console Card */
+        .lecture-console-card {
+            background-color: #0f172a; 
+            border: 2px solid var(--neon-sky);
+            box-shadow: 
+                0 0 50px rgba(56, 189, 248, 0.45), 
+                0 0 10px rgba(255, 255, 255, 0.2) inset; 
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: console-load 1s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        @keyframes console-load {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 2. Header Glow */
+        .console-header-text {
+            text-shadow: 0 0 15px var(--neon-sky);
+        }
+
+        /* 3. Lecture Module Card Animations */
+        .lecture-module-card {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: module-slide-up 0.8s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .lecture-module-card:nth-child(1) { animation-delay: 0.3s; }
+        .lecture-module-card:nth-child(2) { animation-delay: 0.5s; }
+
+        @keyframes module-slide-up {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 4. Action Buttons (Neon Action) */
+        .lecture-action-button {
+            transition: all 0.2s ease-in-out;
+            font-weight: 800;
+        }
+        .lecture-action-button:hover:not(:disabled) {
+            transform: scale(1.05) translateY(-3px);
+            filter: brightness(1.1);
+        }
+        .lecture-action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Biology Button Glow (Green) */
+        .bio-btn-glow {
+            box-shadow: 0 0 15px rgba(52, 211, 153, 0.7); /* green-400 */
+        }
+
+        /* Chemistry Button Glow (Yellow) */
+        .chem-btn-glow {
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.7); /* yellow-400 */
+        }
+        
+        /* Icon Color Utility */
+        .icon-color {
+            fill: currentColor;
+        }
+
+        /* Play Icon Animation */
+        .play-icon-pulse {
+            animation: play-pulse 1.5s ease-out infinite;
+        }
+        @keyframes play-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        
+        /* New Animation for 100% completion celebration */
+        @keyframes completion-blink-keyframe {
+            0%, 100% { opacity: 1; }
+            50% { 
+                opacity: 0.7; 
+                box-shadow: 0 0 25px rgba(74, 222, 128, 0.9); /* Green glow */
+            }
+        }
+        .completion-blink {
+            animation: completion-blink-keyframe 0.5s ease-in-out 2; /* Runs twice for a quick flash */
+        }
+        
+        /* New Animation for text update fade */
+        @keyframes text-fade {
+            0% { opacity: 0; transform: translateX(-10px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        .progress-text-update {
+            animation: text-fade 0.3s ease-out forwards;
+        }
+
+        /* 6. Responsive Optimization */
+        @media (max-width: 640px) {
+            .lecture-console-card {
+                padding: 1rem;
+            }
+            .console-header-text {
+                font-size: 2rem;
+            }
+            .lecture-action-button {
+                font-size: 1rem;
+            }
+            body {
+                padding-top: 1rem;
+                padding-bottom: 1rem;
+            }
+        }
+        @media (min-width: 641px) and (max-width: 1024px) {
+             .lecture-console-card {
+                 padding: 2.5rem;
+             }
+        }
+
+    </style>
+</head>
+<body class="antialiased animated-grid-bg">
+
+    <!-- Day 12 Lecture Console Card -->
+    <!-- Increased max-w-4xl to max-w-5xl for better large-screen usability -->
+    <div class="max-w-5xl w-full lecture-console-card p-8 md:p-12 rounded-3xl text-center">
+        
+        <!-- Main Header -->
+        <header class="mb-10 pb-6 border-b border-sky-600/50">
+            <p class="text-4xl sm:text-5xl font-extrabold text-sky-400 console-header-text tracking-wider">
+                DAY 12 – LECTURE MODULES
+            </p>
+            <p class="text-xl text-gray-400 mt-2">Unlock Your Learning Journey Below</p>
+        </header>
+        
+        <!-- "Daily Learning Progress" Indicator -->
+        <div class="bg-slate-800 border border-indigo-500/50 rounded-xl p-4 mb-10 mx-auto max-w-md shadow-lg">
+            <p class="text-lg font-bold text-indigo-400 mb-2">Daily Learning Progress</p>
+            <div class="w-full bg-gray-700 rounded-full h-3">
+                <!-- Added transition-all for smooth bar movement -->
+                <div id="progress-bar" class="bg-indigo-500 h-3 rounded-full animate-pulse transition-all duration-700" style="width: 0%;"></div>
+            </div>
+            <!-- Initial text reflects 0% completion -->
+            <p id="progress-text" class="text-sm text-gray-400 mt-2">0% of Today's Modules Completed (0/2)</p>
+        </div>
+        
+        <!-- Lecture Modules Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Module 1: Biology Lecture (Green Theme) - DAY 12 TOPIC UPDATED -->
+            <div class="bg-slate-900 p-6 rounded-2xl border border-green-500/30 flex flex-col items-start text-left lecture-module-card">
+                <p class="text-2xl font-extrabold text-green-400 mb-2 flex items-center">
+                    <svg class="w-7 h-7 mr-2 icon-color play-icon-pulse" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    Biology – Coordination & Control
+                </p>
+                <p class="text-sm text-gray-400 mb-6 flex-grow">
+                    Explore the integration of the nervous and endocrine systems and how they regulate the body's responses.
+                </p>
+                <!-- Action Button 1 - LINK UPDATED -->
+                <a href="https://drive.google.com/drive/folders/1SX_GX499LeKZgTeKyseHppTZNnAFSq-D?usp=drive_link" target="_blank"
+                        id="bio-btn" data-topic="Coordination & Control" 
+                        class="lecture-action-button bio-btn-glow w-full px-8 py-3 rounded-full text-gray-900 bg-green-400 hover:bg-green-300 text-center">
+                    WATCH LECTURE
+                </a>
+            </div>
+            
+            <!-- Module 2: Chemistry Lecture (Yellow Theme) - DAY 12 TOPIC UPDATED -->
+            <div class="bg-slate-900 p-6 rounded-2xl border border-yellow-500/30 flex flex-col items-start text-left lecture-module-card">
+                <p class="text-2xl font-extrabold text-yellow-400 mb-2 flex items-center">
+                    <svg class="w-7 h-7 mr-2 icon-color play-icon-pulse" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    Chemistry – Hydrocarbons
+                </p>
+                <p class="text-sm text-gray-400 mb-6 flex-grow">
+                    Learn about the structures, naming, and properties of alkanes, alkenes, and alkynes in organic chemistry.
+                </p>
+                <!-- Action Button 2 - LINK UPDATED -->
+                <a href="https://drive.google.com/drive/folders/1f3dA-JG3ikcqQxh4l6k97GA2a4Yw4tX6" target="_blank"
+                        id="chem-btn" data-topic="Hydrocarbons"
+                        class="lecture-action-button chem-btn-glow w-full px-8 py-3 rounded-full text-gray-900 bg-yellow-400 hover:bg-yellow-300 text-center">
+                    WATCH LECTURE
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer Callout -->
+        <div class="mt-10 pt-4 border-t border-sky-600/50">
+            <p class="text-lg font-bold text-sky-400">
+                Next up: <span class="text-white">Day 12 Assignments</span> 🚀
+            </p>
+            <a href="https://examifybyfaizan.vercel.app/" class="mt-4 text-sm font-medium text-gray-500 hover:text-sky-300 inline-block transition duration-300">
+                ← Return to EXAMIFY Console
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get the two buttons/links
+            const bioBtn = document.getElementById('bio-btn');
+            const chemBtn = document.getElementById('chem-btn');
+            
+            // State to track module completion
+            let modulesState = {
+                'bio-btn': false,
+                'chem-btn': false,
+                totalModules: 2
+            };
+
+            // Function to update the progress bar UI based on the modulesState
+            const updateUIProgress = () => {
+                const completedCount = Object.values(modulesState).filter(val => val === true).length;
+                const totalCount = modulesState.totalModules;
+                const percentage = Math.round((completedCount / totalCount) * 100);
+                
+                const progressBar = document.getElementById('progress-bar');
+                const progressText = document.getElementById('progress-text');
+                
+                // 1. Progress Bar Update (Smooth transition via CSS class)
+                progressBar.style.width = `${percentage}%`;
+                
+                // 2. Text Update (Wrapped in animation)
+                progressText.classList.remove('progress-text-update');
+                // Use requestAnimationFrame to ensure the class is removed before reapplying
+                requestAnimationFrame(() => {
+                    progressText.classList.add('progress-text-update');
+                });
+                
+                if (percentage === 100) {
+                    // All modules completed
+                    progressText.textContent = "All Modules Completed! Great Work!";
+                    
+                    // Remove current animations/colors
+                    progressBar.classList.remove('animate-pulse', 'bg-indigo-500');
+                    
+                    // Add green background and completion blink
+                    progressBar.classList.add('bg-green-500', 'shadow-green-500/50', 'shadow-md', 'completion-blink');
+
+                    // Remove the blink class after the animation finishes (1 second)
+                    setTimeout(() => {
+                        progressBar.classList.remove('completion-blink');
+                    }, 1000); 
+
+                } else {
+                    // In progress
+                    progressText.textContent = `${percentage}% of Today's Modules Completed (${completedCount}/${totalCount})`;
+                    
+                    // Reset to normal in-progress state
+                    progressBar.classList.remove('bg-green-500', 'shadow-green-500/50', 'shadow-md', 'completion-blink');
+                    progressBar.classList.add('animate-pulse', 'bg-indigo-500');
+                }
+            };
+
+
+            const markLectureCompleted = async (linkElement) => {
+                const moduleId = linkElement.id; 
+                
+                // Temporarily disable the button to prevent double-clicks
+                linkElement.style.pointerEvents = 'none';
+                linkElement.classList.add('opacity-50');
+
+                // Simulate 'watching' time before marking complete (1.5 seconds)
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Mark module as completed and update progress
+                modulesState[moduleId] = true;
+                updateUIProgress();
+                
+                // Re-enable the button
+                linkElement.style.pointerEvents = 'auto';
+                linkElement.classList.remove('opacity-50');
+            };
+
+            // Event Listeners for the links (now using 'click' to trigger completion)
+            bioBtn.addEventListener('click', (e) => {
+                // Do NOT prevent default navigation (allow link to open)
+                markLectureCompleted(bioBtn);
+            });
+
+            chemBtn.addEventListener('click', (e) => {
+                // Do NOT prevent default navigation (allow link to open)
+                markLectureCompleted(chemBtn);
+            });
+            
+            // Set initial progress
+            updateUIProgress();
+        });
+    </script>
+</body>
+</html>
